@@ -9,6 +9,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Accept licenses
+        run: yes | sdkmanager --licenses > /dev/null || true
       - name: Build
         working-directory: examples/llama.android
         run: |
