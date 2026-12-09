@@ -10,7 +10,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Accept licenses
-        run: yes | sdkmanager --licenses > /dev/null || true
+        run: yes | $(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -n1) --licenses || true; ls $ANDROID_HOME/licenses
       - name: Build
         working-directory: examples/llama.android
         run: |
