@@ -11,6 +11,8 @@ jobs:
           java-version: 17
       - name: Accept licenses
         run: yes | $(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -n1) --licenses || true; ls $ANDROID_HOME/licenses
+      - name: Install CMake
+        run: $(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -n1) "cmake;3.31.6"
       - name: Build
         working-directory: examples/llama.android
         run: |
