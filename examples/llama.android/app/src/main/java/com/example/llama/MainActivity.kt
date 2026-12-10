@@ -27,6 +27,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.util.UUID
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -58,6 +60,7 @@ class MainActivity : AppCompatActivity() {
         messagesRv = findViewById(R.id.messages)
         messagesRv.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         messagesRv.adapter = messageAdapter
+        loadHistory()
         userInputEt = findViewById(R.id.user_input)
         userActionFab = findViewById(R.id.fab)
 
@@ -181,6 +184,7 @@ class MainActivity : AppCompatActivity() {
                             withContext(Dispatchers.Main) {
                                 userInputEt.isEnabled = true
                                 userActionFab.isEnabled = true
+                                saveHistory()
                             }
                         }.collect { token ->
                             withContext(Dispatchers.Main) {
@@ -230,6 +234,36 @@ class MainActivity : AppCompatActivity() {
             if (it.exists() && !it.isDirectory) { it.delete() }
             if (!it.exists()) { it.mkdir() }
         }
+
+    private fun historyFile() = File(filesDir, "history.json")
+
+    private fun saveHistory() {
+        try {
+            val arr = JSONArray()
+            messages.forEach { m ->
+                arr.put(JSONObject().put("id", m.id).put("content", m.content).put("isUser", m.isUser))
+            }
+            historyFile().writeText(arr.toString())
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to save history", e)
+        }
+    }
+
+    private fun loadHistory() {
+        try {
+            val f = historyFile()
+            if (!f.exists()) return
+            val arr = JSONArray(f.readText())
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                messages.add(Message(o.getString("id"), o.getString("content"), o.getBoolean("isUser")))
+            }
+            messageAdapter.notifyDataSetChanged()
+            if (messages.isNotEmpty()) messagesRv.scrollToPosition(messages.size - 1)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to load history", e)
+        }
+    }
 
     override fun onStop() {
         generationJob?.cancel()
